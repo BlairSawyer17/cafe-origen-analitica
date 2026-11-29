@@ -29,11 +29,22 @@ function getRandomInt(max) {
 
 function generarVentas(n) {
     const ventas = [];
+    const maxClientes = Math.max(1, Math.floor(n / 3));
+
     for (let i = 0; i < n; i++) {
+        const productoComprado = productos[getRandomInt(productos.length)];
+        const dia = String(getRandomInt(30) + 1).padStart(2, "0");
+        const cliente = "C" + String(getRandomInt(maxClientes) + 1).padStart(2, "0");
 
-        productoComprado = productos[getRandomInt(productos.length)]
-        ventas[i] = new Venta(i + 1, "2026-09-" + String((getRandomInt(30) + 1)).padStart(2, "0"), "C" + String((getRandomInt(n / 3) + 1)).padStart(2, "0"), productoComprado.producto, ciudades[getRandomInt(ciudades.length)], getRandomInt(5) + 1, productoComprado.precio)
-
+        ventas.push(new Venta(
+            i + 1,
+            "2026-09-" + dia,
+            cliente,
+            productoComprado.producto,
+            ciudades[getRandomInt(ciudades.length)],
+            getRandomInt(5) + 1,
+            productoComprado.precio
+        ));
     }
 
     return ventas;
@@ -123,22 +134,7 @@ function primeraVentaI(ventas, contador){
     }
 }
 
-function clientesRecurrentes(ventas) {
-    const recurrentes = [];
 
-    for (let i = 0; i < ventas.length; i++) {
-        for (let j = i + 1; j < ventas.length; j++) {
-            if (
-                ventas[i].cliente === ventas[j].cliente &&
-                !recurrentes.includes(ventas[i].cliente)
-            ) {
-                recurrentes.push(ventas[i].cliente);
-            }
-        }
-    }
-
-    return recurrentes;
-}
 
 module.exports = {
     ciudades,
@@ -151,6 +147,5 @@ module.exports = {
     totalVentasI,
     ventaMayorI,
     primeraVenta,
-    primeraVentaI,
-    clientesRecurrentes
+    primeraVentaI
 }

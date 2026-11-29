@@ -26,3 +26,21 @@ if(operaciones.ventasPorCiudad(ventas, "Medellín") === operaciones.ventasPorCiu
     console.log("DIFERENTE");
 }
 
+const generar = require("./generador");
+
+// ORDEN ORIGINAL CONSERVADO
+console.log("Orden original de ventas tras agrupar y ordenar: ");
+const idsAntes = ventas.map(v => v.id).join(",");
+operaciones.totalPorCiudad(ventas);
+operaciones.unidadesPorProducto(ventas);
+operaciones.topProductosPorValor(ventas, 3);
+const idsDespues = ventas.map(v => v.id).join(",");
+console.log(idsAntes === idsDespues ? "OK" : "DIFERENTE");
+
+// CADENA VS UNA PASADA (10.000 ventas)
+console.log("totalCiudadCadena vs totalCiudadUnaPasada (10.000 ventas): ");
+const datos = generar.generarVentas(10000);
+console.log(
+    operaciones.totalCiudadCadena(datos, "Medellín") === operaciones.totalCiudadUnaPasada(datos, "Medellín")
+        ? "OK" : "DIFERENTE"
+);

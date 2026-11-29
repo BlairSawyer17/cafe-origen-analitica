@@ -1,4 +1,3 @@
-const ventas = require('./datos');
 
 function valorVenta(venta){
     if(
@@ -127,13 +126,15 @@ function totalPorCiudad(ventas){
     const ventaCiudad = {};
 
     for(const venta of ventas){
-        const ciudad = venta.ciudad.trim().toLowerCase();
-        
-        if(ventaCiudad[ciudad] === undefined){
-            ventaCiudad[ciudad] = 0;
-        }
+        if(venta.cantidad > 0){
+            const ciudad = venta.ciudad.trim().toLowerCase();
 
-        ventaCiudad[ciudad] += valorVenta(venta);
+            if(ventaCiudad[ciudad] === undefined){
+                ventaCiudad[ciudad] = 0;
+            }
+
+            ventaCiudad[ciudad] += valorVenta(venta);
+        }
     }
 
     return ventaCiudad;
@@ -144,11 +145,13 @@ function unidadesPorProducto(ventas){
     const uniProduc = {};
 
     for(const venta of ventas){
-        if(uniProduc[venta.producto] === undefined){
-            uniProduc[venta.producto] = 0;
-        }
+        if(venta.cantidad > 0){
+            if(uniProduc[venta.producto] === undefined){
+                uniProduc[venta.producto] = 0;
+            }
 
-        uniProduc[venta.producto] += venta.cantidad;
+            uniProduc[venta.producto] += venta.cantidad;
+        }
     }
 
     return uniProduc;
@@ -220,6 +223,46 @@ function ventasDelDia(ventas, fecha){
     return ventasDia
 }
 
+function clientesRecurrentes(ventas) {
+    const recurrentes = [];
+
+    for (let i = 0; i < ventas.length; i++) {
+        for (let j = i + 1; j < ventas.length; j++) {
+            if (
+                ventas[i].cliente === ventas[j].cliente &&
+                !recurrentes.includes(ventas[i].cliente)
+            ) {
+                recurrentes.push(ventas[i].cliente);
+            }
+        }
+    }
+
+    return recurrentes;
+}
+
+function totalCiudadCadena(ventas, ciudad){
+    const ciudadBuscada = ciudad.trim().toLowerCase();
+
+    return ventas
+        .map(venta => ({ ...venta, ciudad: venta.ciudad.trim().toLowerCase() }))
+        .filter(venta => venta.ciudad === ciudadBuscada && venta.cantidad > 0)
+        .map(venta => valorVenta(venta))
+        .reduce((acc, valor) => acc + valor, 0);
+}
+
+function totalCiudadUnaPasada(ventas, ciudad){
+    const ciudadBuscada = ciudad.trim().toLowerCase();   // se calcula una sola vez
+    let totalCiudad = 0;
+
+    for(const venta of ventas){
+        if(venta.cantidad > 0 && venta.ciudad.trim().toLowerCase() === ciudadBuscada){
+            totalCiudad += valorVenta(venta);
+        }
+    }
+
+    return totalCiudad;
+}
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -234,6 +277,9 @@ module.exports = {
     unidadesPorProducto,
     topProductosPorValor,
     productoMasVendido,
-    ventasDelDia
+    ventasDelDia,
+    clientesRecurrentes,
+    totalCiudadCadena,
+    totalCiudadUnaPasada
 };
 

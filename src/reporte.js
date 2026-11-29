@@ -1,34 +1,25 @@
 const ventas = require("./datos");
 const operaciones = require("./analitica.js");
 
+const formatoCOP = valor => valor.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+const capitalizar = texto => texto.charAt(0).toUpperCase() + texto.slice(1);
 // RESUMEN GENERAL
 
-console.log("RESUMEN GENERAL CAFÉ ORIGEN\n");
+const mayor = operaciones.ventaMayor(ventas);
 
-console.log("Tabla de ventas del mes: ");
-console.table(ventas);
-
-console.log("\nEl total vendido en el mes fue de: ", operaciones.totalVendidoM(ventas).toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }));
-
-console.log("\nEl total de unidades vendidas en el mes fue de: ", operaciones.unidadesVendidasM(ventas));
-
-console.log("\nLa venta más grande del mes fue: ");
-console.log("   ",operaciones.ventaMayor(ventas).cantidad, " unidades de:", operaciones.ventaMayor(ventas).producto, "Por el cliente:", operaciones.ventaMayor(ventas).cliente, "El día:", operaciones.ventaMayor(ventas).fecha, "Por un valor final de:", operaciones.valorVenta(operaciones.ventaMayor(ventas)).toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }));
-
-console.log("\nEl promedio de venta fue de:", operaciones.ticketPromedio(ventas).toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }), " por compra.");
+console.log(`\nEl total vendido en el mes fue de: ${formatoCOP(operaciones.totalVendidoM(ventas))}`);
+console.log(`El total de unidades vendidas fue de: ${operaciones.unidadesVendidasM(ventas)}`);
+console.log("La venta más grande del mes fue:");
+console.log(`   ${mayor.cantidad} unidades de ${mayor.producto}, cliente ${mayor.cliente}, el ${mayor.fecha}, por ${formatoCOP(operaciones.valorVenta(mayor))}`);
+console.log(`El ticket promedio fue de ${formatoCOP(operaciones.ticketPromedio(ventas))} por compra.`);
 
 // VENTAS POR CIUDAD
 
-console.log("\nVENTAS POR CIUDAD\n");
+const porCiudad = operaciones.totalPorCiudad(ventas);
 
-console.log("Tabla de ventas: ")
-console.table(operaciones.totalPorCiudad(ventas));
-
-console.log("El total de ventas en Medellín fue de: ", operaciones.ventasPorCiudadM(ventas, "Medellín").toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }), "\n");
-console.log("El total de ventas en Bogotá fue de: ", operaciones.ventasPorCiudadM(ventas, "Bogotá").toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }), "\n");
-console.log("El total de ventas en Cali fue de: ", operaciones.ventasPorCiudadM(ventas, "Cali").toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }), "\n");
-console.log("El total de ventas en Pereira fue de: ", operaciones.ventasPorCiudadM(ventas, "Pereira").toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }), "\n");
-
+for (const [ciudad, total] of Object.entries(porCiudad)) {
+    console.log(`${capitalizar(ciudad).padEnd(12)} ${formatoCOP(total).padStart(15)}`);
+}
 // UNIDADES POR PRODUCTO
 
 console.log("\nUNIDADES VENDIDAS POR PRODUCTO\n");
@@ -46,9 +37,20 @@ console.table(operaciones.topProductosPorValor(ventas, 3));
 
 //RESUMEN DE UN DÍA
 
-console.log("\nRESUMEN POR DÍA\n");
+function resumenDia(fecha) {
+    const delDia = ventas.filter(v => v.fecha === fecha);
 
-console.log("Las ventas del 02 de septiembre del 2026 fueron: ", operaciones.ventasDelDia(ventas, "2026-09-02").toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }));
+    console.log(`\nResumen del ${fecha}`);
 
-console.log("Las ventas del 08 de septiembre del 2026 fueron: ", operaciones.ventasDelDia(ventas, "2026-09-08").toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }))
+    if (delDia.length === 0) {
+        console.log("   Sin ventas registradas ese día.");
+        return;
+    }
+
+    console.log(`   Total vendido:   ${formatoCOP(operaciones.ventasDelDia(ventas, fecha))}`);
+    console.log(`   Ticket promedio: ${formatoCOP(operaciones.ticketPromedio(delDia))}`);
+}
+
+resumenDia("2026-09-02");   // día con ventas
+resumenDia("2026-09-08");   // día sin ventas
 
