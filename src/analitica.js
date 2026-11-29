@@ -263,6 +263,205 @@ function totalCiudadUnaPasada(ventas, ciudad){
     return totalCiudad;
 }
 
+function clientesRecurrentesSet(ventas) {
+    const vistos = new Set();
+    const recurrentes = new Set();
+
+    for (const venta of ventas) {
+        if (vistos.has(venta.cliente)) {
+            recurrentes.add(venta.cliente);
+        } else {
+            vistos.add(venta.cliente);
+        }
+    }
+
+    return [...recurrentes];
+}
+
+function comprasPorCliente(ventas) {
+    const compras = new Map();
+
+    for (const venta of ventas) {
+        compras.set(venta.cliente, (compras.get(venta.cliente) || 0) + 1);
+    }
+
+    return compras;
+}
+
+function clientesRecurrentesMap(ventas) {
+    const recurrentes = [];
+
+    for (const [cliente, cantidad] of comprasPorCliente(ventas)) {
+        if (cantidad > 1) {
+            recurrentes.push(cliente);
+        }
+    }
+
+    return recurrentes;
+}
+
+function comboRegaloFuerzaBruta(catalogo, valor){
+    for(let i = 0; i < catalogo.length; i++){
+        for(let j = i + 1; j < catalogo.length; j++){
+            if(catalogo[i].precio + catalogo[j].precio === valor){
+                return [catalogo[i], catalogo[j]];
+            }
+        }
+    }
+
+    return null;
+}
+
+function comboRegalo(catalogo, valor){
+    const vistos = new Map();
+
+    for(const item of catalogo){
+        const complemento = valor - item.precio;
+
+        if(vistos.has(complemento)){
+            return [vistos.get(complemento), item];
+        }
+
+        vistos.set(item.precio, item);
+    }
+
+    return null;
+}
+
+function productoEstrellaPorCiudad(ventas){
+    const frecuencias = new Map(); 
+
+    for(const venta of ventas){
+        if(venta.cantidad > 0){
+            const ciudad = venta.ciudad.trim().toLowerCase();
+
+            if(!frecuencias.has(ciudad)){
+                frecuencias.set(ciudad, new Map());
+            }
+
+            const productos = frecuencias.get(ciudad);
+            productos.set(venta.producto, (productos.get(venta.producto) || 0) + 1);
+        }
+    }
+
+    const estrellas = {};
+
+    for(const [ciudad, productos] of frecuencias){
+        let mejor = null;
+
+        for(const [producto, veces] of productos){
+            if(mejor === null || veces > mejor.veces){
+                mejor = { producto, veces };
+            }
+        }
+
+        estrellas[ciudad] = mejor;
+    }
+
+    return estrellas;
+}
+
+function primerClienteUnico(ventas){
+    const compras = new Map();
+
+    for(const venta of ventas){
+        if(venta.cantidad > 0){
+            compras.set(venta.cliente, (compras.get(venta.cliente) || 0) + 1);
+        }
+    }
+
+    for(const venta of ventas){
+        if(venta.cantidad > 0 && compras.get(venta.cliente) === 1){
+            return venta.cliente;
+        }
+    }
+
+    return null;
+}
+
+function ventanaValida(dias, k){
+    return Array.isArray(dias) && Number.isInteger(k) && k > 0 && k <= dias.length;
+}
+
+function mejorSemanaBruta(dias, k){
+    if(!ventanaValida(dias, k)){
+        return null;
+    }
+
+    let mejor = null;
+
+    for(let i = 0; i <= dias.length - k; i++){
+        let suma = 0;
+
+        for(let j = i; j < i + k; j++){
+            suma += dias[j];
+        }
+
+        if(mejor === null || suma > mejor.total){
+            mejor = { total: suma, inicio: i };
+        }
+    }
+
+    return mejor;
+}
+
+
+function mejorSemana(dias, k){
+    if(!ventanaValida(dias, k)){
+        return null;
+    }
+
+    let suma = 0;
+
+    for(let i = 0; i < k; i++){
+        suma += dias[i];
+    }
+
+    let mejor = { total: suma, inicio: 0 };
+
+    for(let i = k; i < dias.length; i++){
+        suma += dias[i] - dias[i - k];  
+
+        if(suma > mejor.total){
+            mejor = { total: suma, inicio: i - k + 1 };
+        }
+    }
+
+    return mejor;
+}
+
+function parMasCercano(catalogo, presupuesto){
+    if(!Array.isArray(catalogo) || catalogo.length < 2){
+        return null;
+    }
+
+    const ordenado = [...catalogo].sort((a, b) => a.precio - b.precio);
+
+    let izq = 0;
+    let der = ordenado.length - 1;
+    let mejor = null;
+    let mejorSuma = -Infinity;
+
+    while(izq < der){
+        const suma = ordenado[izq].precio + ordenado[der].precio;
+
+        if(suma > presupuesto){
+            der--;                       
+        }else{
+            if(suma > mejorSuma){
+                mejorSuma = suma;
+                mejor = [ordenado[izq], ordenado[der]];
+            }
+            if(suma === presupuesto){
+                break;                     
+            }
+            izq++;                          
+        }
+    }
+
+    return mejor;
+}
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -280,6 +479,16 @@ module.exports = {
     ventasDelDia,
     clientesRecurrentes,
     totalCiudadCadena,
-    totalCiudadUnaPasada
+    totalCiudadUnaPasada,
+    clientesRecurrentesSet,
+    comprasPorCliente,
+    clientesRecurrentesMap,
+    comboRegaloFuerzaBruta,
+    comboRegalo,
+    productoEstrellaPorCiudad,
+    primerClienteUnico,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano
 };
 

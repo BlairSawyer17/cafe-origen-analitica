@@ -134,7 +134,15 @@ function primeraVentaI(ventas, contador){
     }
 }
 
+function generarVentasDiarias(n) {
+    const dias = [];
 
+    for (let i = 0; i < n; i++) {
+        dias.push(200 + getRandomInt(601));
+    }
+
+    return dias;
+}
 
 module.exports = {
     ciudades,
@@ -147,5 +155,6 @@ module.exports = {
     totalVentasI,
     ventaMayorI,
     primeraVenta,
-    primeraVentaI
+    primeraVentaI,
+    generarVentasDiarias
 }

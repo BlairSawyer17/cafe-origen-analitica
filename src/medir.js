@@ -47,3 +47,54 @@ console.timeEnd("totalCiudadCadena-10000");
 console.time("totalCiudadUnaPasada-10000");
 operaciones.totalCiudadUnaPasada(datos10k, "Medellín");
 console.timeEnd("totalCiudadUnaPasada-10000");
+
+// CLIENTES RECURRENTES: ORIGINAL VS SET VS MAP
+
+function medirTiempo(fn, datos) {
+    const inicio = process.hrtime.bigint();
+    fn(datos);
+    const fin = process.hrtime.bigint();
+    return Number(fin - inicio) / 1e6; 
+}
+
+const tamanosRecurrentes = [1000, 10000, 100000];
+const tablaRecurrentes = [];
+
+for (const n of tamanosRecurrentes) {
+    const datos = generar.generarVentas(n);
+    const original = n <= 10000
+        ? medirTiempo(operaciones.clientesRecurrentes, datos).toFixed(2) + " ms"
+        : "no se ejecuta";
+
+    tablaRecurrentes.push({
+        n,
+        original,
+        conSet: medirTiempo(operaciones.clientesRecurrentesSet, datos).toFixed(2) + " ms",
+        conMap: medirTiempo(operaciones.clientesRecurrentesMap, datos).toFixed(2) + " ms"
+    });
+}
+
+console.table(tablaRecurrentes);
+
+// MEJOR SEMANA: TIEMPOS (100.000 días)
+
+const dias100k = generar.generarVentasDiarias(100000);
+const tablaSemana = [];
+
+for (const k of [7, 1000]) {
+    let inicio = performance.now();
+    operaciones.mejorSemanaBruta(dias100k, k);
+    const bruta = performance.now() - inicio;
+
+    inicio = performance.now();
+    operaciones.mejorSemana(dias100k, k);
+    const deslizante = performance.now() - inicio;
+
+    tablaSemana.push({
+        k,
+        bruta: bruta.toFixed(2) + " ms",
+        deslizante: deslizante.toFixed(2) + " ms"
+    });
+}
+
+console.table(tablaSemana);
